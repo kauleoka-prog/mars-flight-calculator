@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Расчет полета к Марсу по Гомановской траектории</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f0f0f0;
+        }
+        .container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #666;
+        }
+        input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f5e8;
+            border-radius: 4px;
+            display: none;
+        }
+        .info {
+            font-size: 14px;
+            color: #888;
+            margin-top: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Расчет времени полета к Марсу</h1>
+        <p style="text-align: center; color: #666;">Гомановская траектория перелета</p>
+        
+        <div class="form-group">
+            <label for="earthOrbit">Радиус орбиты Земли (а.е.)</label>
+            <input type="number" id="earthOrbit" step="0.001" value="1.000">
+        </div>
+        
+        <div class="form-group">
+            <label for="marsOrbit">Радиус орбиты Марса (а.е.)</label>
+            <input type="number" id="marsOrbit" step="0.001" value="1.524">
+        </div>
+        
+        <div class="form-group">
+            <label for="gravConst">Гравитационная постоянная Солнца (км³/с²)</label>
+            <input type="text" id="gravConst" value="1.32712440018e11">
+        </div>
+        
+        <button onclick="calculateTransfer()">Рассчитать время полета</button>
+        
+        <div class="result" id="result">
+            <h3>Результаты расчета:</h3>
+            <p id="transferTime"></p>
+            <p id="transferDays"></p>
+            <p id="semiMajorAxis"></p>
+        </div>
+        
+        <div class="info">
+            <p>* Расчет основан на упрощенной модели гомановского перелета</p>
+            <p>Формула: T = π * √(a³/μ), где a = (R₁ + R₂)/2</p>
+        </div>
+    </div>
+
+    <script>
+        function calculateTransfer() {
+            // Получаем значения из полей ввода
+            const r1 = parseFloat(document.getElementById('earthOrbit').value) * 149597870.7; // в км (1 а.е.)
+            const r2 = parseFloat(document.getElementById('marsOrbit').value) * 149597870.7; // в км
+            const mu = parseFloat(document.getElementById('gravConst').value);
+            
+            // Проверка корректности ввода
+            if (isNaN(r1) || isNaN(r2) || isNaN(mu) || r1 <= 0 || r2 <= 0 || mu <= 0) {
+                alert('Пожалуйста, введите корректные положительные значения');
+                return;
+            }
+            
+            // Большая полуось гомановской траектории
+            const a = (r1 + r2) / 2;
+            
+            // Время перелета - половина периода обращения по эллипсу
+            const transferTimeSec = Math.PI * Math.sqrt(Math.pow(a, 3) / mu);
+            
+            // Переводим в дни
+            const transferTimeDays = transferTimeSec / (24 * 3600);
+            
+            // Переводим в месяцы (приблизительно)
+            const transferTimeMonths = transferTimeDays / 30.44;
+            
+            // Отображаем результаты
+            document.getElementById('result').style.display = 'block';
+            document.getElementById('transferTime').innerHTML = 
+                `<strong>Время перелета:</strong> ${transferTimeSec.toFixed(0)} секунд`;
+            document.getElementById('transferDays').innerHTML = 
+                `<strong>Время перелета:</strong> ${transferTimeDays.toFixed(1)} дней (${transferTimeMonths.toFixed(1)} месяцев)`;
+            document.getElementById('semiMajorAxis').innerHTML = 
+                `<strong>Большая полуось траектории:</strong> ${(a/149597870.7).toFixed(3)} а.е. (${a.toFixed(0)} км)`;
+        }
+    </script>
+</body>
+</html>
